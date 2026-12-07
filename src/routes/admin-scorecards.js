@@ -1,13 +1,13 @@
-import { renderUpdatedResultsList } from '../api/_render.js';
+import { renderUpdatedResultsList } from '../helpers/_render.js';
 
 // ==========================================
 // 1. HANDLES CREATION (POST)
 // ==========================================
-export async function onRequestPost(context) {
-  const db = context.env.curling_league;
+export async function postScorecard(c) {
+  const db = c.env.curling_league;
 
   try {
-    const formData = await context.request.formData();
+    const formData = await c.req.raw.formData();
     const {
       matchDate,
       matchTime,
@@ -77,11 +77,11 @@ export async function onRequestPost(context) {
 // ==========================================
 // 2. HANDLES MODIFICATIONS (PUT)
 // ==========================================
-export async function onRequestPut(context) {
-  const db = context.env.curling_league;
+export async function putScorecard(c) {
+  const db = c.env.curling_league;
 
   try {
-    const formData = await context.request.formData();
+    const formData = await c.req.raw.formData();
     const matchId = parseInt(formData.get('match[id]'));
 
     if (!matchId) {

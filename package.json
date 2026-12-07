@@ -7,14 +7,15 @@
     "serve": "serve -l 8788 _site",
     "debug": "eleventy --serve --port 8788 ",
     "preview": "eleventy && serve _site",
-    "build": "eleventy",
+    "build": "node --env-file-if-exists=.dev.vars ./node_modules/@11ty/eleventy/cmd.cjs",
     "fullclean": "del  './_site' './.cache'",
     "clean": "del  './_site/**/*' ",
-    "dev:backend": "wrangler pages dev _site --live-reload",
+    "dev:backend": "wrangler dev",
     "eleventy:watch": "eleventy --watch",
-    "wrangler:dev": "wrangler pages dev _site --live-reload",
+    "wrangler:dev": "wrangler dev",
     "dev": "concurrently --kill-others --prefix \"[{name}]\" --prefix-colors \"cyan,orange\" \"npm:eleventy:watch\" \"npm:wrangler:dev\"",
-    "devX": "npm-run-all --parallel eleventy:watch wrangler:dev"
+    "devX": "npm-run-all --parallel eleventy:watch wrangler:dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@11ty/eleventy": "^3.1.6",
@@ -24,6 +25,7 @@
     "@11ty/eleventy-plugin-webc": "^0.12.0-beta.7",
     "@11ty/webc": "^0.12.0-beta.2",
     "fast-glob": "^3.3.3",
+    "hono": "^4.13.23",
     "lightningcss": "^1.33.0",
     "luxon": "^3.7.2",
     "markdown-it": "^14.3.0",
@@ -45,7 +47,7 @@
     "rimraf": "^6.1.3",
     "serve": "^14.2.6",
     "stylelint": "^17.14.1",
-    "wrangler": "^4.114.0"
+    "wrangler": "^4.171.1"
   },
   "prettier": {
     "semi": true,
@@ -68,8 +70,8 @@
   "allowScripts": {
     "@parcel/watcher@2.5.6": true,
     "sharp@0.33.5": true,
-    "esbuild@0.28.1": true,
     "sharp@0.35.2": true,
-    "workerd@1.20260815.1": true
+    "esbuild@0.28.2": true,
+    "workerd@1.20261203.1": true
   }
 }

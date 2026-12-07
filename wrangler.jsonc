@@ -1,11 +1,27 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "letham-web",
+  "main": "src/worker.js",
+  "workers_dev": false,
   "compatibility_date": "2026-06-05",
-  "pages_build_output_dir": "_site",
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "assets": {
+    "directory": "_site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/*",
+      "/pdfs",
+      "/pdfs/*",
+      "/resources",
+      "/resources/*"
+    ]
+  },
   "d1_databases": [
     {
       "binding": "curling_league",

@@ -1,7 +1,7 @@
-// functions/admin/_middleware.js
-export async function onRequest(context) {
-  const url = new URL(context.request.url);
-  const db = context.env.curling_league;
+// src/middleware/admin.js
+export async function adminMiddleware(c, next) {
+  const url = new URL(c.req.url);
+  const db = c.env.curling_league;
 
   // Skip authentication checks on public assets or the login routes themselves
   if (
@@ -9,11 +9,11 @@ export async function onRequest(context) {
     url.pathname.startsWith('/api/login') ||
     url.pathname.startsWith('/static')
   ) {
-    return context.next();
+    return next();
   }
 
   // 1. Extract the session cookie
-  const cookieHeader = context.request.headers.get('Cookie') || '';
+  const cookieHeader = c.req.header('Cookie') || '';
   const match = cookieHeader.match(/session=([^;]+)/);
   const token = match ? match[1] : null;
 
@@ -42,24 +42,21 @@ export async function onRequest(context) {
     }
   }
 
-  // 3. Save details to context.data for shared renderers/endpoints
-  context.data.userId = userId;
-  context.data.role = userRole;
+  // 3. Save details to Hono context for downstream handlers
+  c.set('userId', userId);
+  c.set('role', userRole);
 
   // 4. If they need to be an admin but aren't, bounce them using HX-Redirect or a 302
   const isAdminRoute = url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/admin');
   if (isAdminRoute && userRole !== 'admin') {
     const loginUrl = `/login?next=${encodeURIComponent(url.pathname)}`;
-    const isHtmx = context.request.headers.get('HX-Request') === 'true';
+    const isHtmx = c.req.header('HX-Request') === 'true';
 
     if (isHtmx) {
-      return new Response('Unauthorized redirecting...', {
-        headers: { 'HX-Redirect': loginUrl },
-      });
-    } else {
-      return Response.redirect(new URL(loginUrl, context.request.url), 302);
+      return c.text('Unauthorized redirecting...', 200, { 'HX-Redirect': loginUrl });
     }
+    return c.redirect(new URL(loginUrl, c.req.url).toString(), 302);
   }
 
-  return context.next();
+  return next();
 }

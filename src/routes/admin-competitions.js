@@ -1,9 +1,9 @@
-import { html } from '../../helpers/html.js';
+import { html } from '../helpers/html.js';
 import { nanoid } from 'nanoid';
 
-export async function onRequestPost(context) {
-  const db = context.env.curling_league;
-  const formData = await context.request.formData();
+export async function createCompetition(c) {
+  const db = c.env.curling_league;
+  const formData = await c.req.raw.formData();
   const headers = {
     'Content-Type': 'application/json',
   };
